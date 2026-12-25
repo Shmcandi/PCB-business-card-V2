@@ -4,13 +4,13 @@ An ultra-slim, lightweight smart electronic business card in the standard ISO/IE
 
 Featuring an ultra-dense **96-LED addressable RGB micro-matrix (WS2812B-2020)** on the front, and a **Dual-Frequency 13.56 MHz NFC + 125 kHz RFID Contactless Engine** on the back with an integrated 4-turn planar spiral antenna etched directly in PCB copper.
 
-Tap against any modern smartphone (iPhone / Android) to instantly deliver your digital portfolio and vCard, or tap against office turnstiles and RFID access readers to unlock doors — with native **USB-C drag-and-drop programming (UF2 / MicroPython / C++ / Arduino)**, compact mini LiPo charging, and zero-drain hardware deep sleep.
+Tap against any modern smartphone (iPhone / Android) to instantly deliver your digital portfolio and vCard, or tap against office turnstiles and RFID access readers to unlock doors — with native **USB-C drag-and-drop programming (UF2 / MicroPython / C++ / Arduino)**, a **rear SMD CR2032 coin cell battery holder**, a **4-pin vertical JST-XH expansion header**, and zero-drain hardware deep sleep.
 
 ---
 
 ## 📸 3D Renders
 
-| Isometric Perspective View | Top View (96-LED Field + RP2040) | Bottom View (NFC Spiral & Mini LiPo Bay) |
+| Isometric Perspective View | Top View (96-LED Field + RP2040 + JST-XH) | Bottom View (NFC Spiral & CR2032 Holder) |
 | :---: | :---: | :---: |
 | ![Isometric View](card_v2_iso.png) | ![Top View](card_v2_top.png) | ![Bottom View](card_v2_bottom.png) |
 
@@ -42,11 +42,13 @@ Tap against any modern smartphone (iPhone / Android) to instantly deliver your d
 - **Hardware Deep-Sleep Power Gate (Zero LED Standby Drain):**
   - Onboard **DMG2305UX P-Channel MOSFET** (`Q1`) driven by `GPIO1` (`LED_EN`)
   - Physically disconnects the $V_{LED}$ rail during sleep, cutting the 96 WS2812B LEDs' static quiescent draw to $0\,\mu\text{A}$
-- **USB-C & Mini LiPo Battery Charging:**
+- **Dual Power (USB-C + Rear CR2032 Coin Cell):**
   - GCT USB4105 16-pin USB Type-C receptacle with $5.1\text{ k}\Omega$ CC pull-down resistors and $27\,\Omega$ USB series resistors
-  - Autonomous Li-Po charger: Microchip **MCP73831T-2ACI/OT** configured with $R_{PROG} = 6.8\text{ k}\Omega$ (**$147\text{ mA}$ safe ~1C charge rate** for compact **$100\text{–}150\text{ mAh}$** pouch cells) + red charge status LED (`D1`)
-  - Low-dropout regulator: **AP2112K-3.3** ($600\text{ mA}$ peak, $55\,\mu\text{A}$ quiescent)
-  - SMD JST-PH 2-pin battery connector (`J2`) + compact rear $20 \times 15\text{ mm}$ battery bay silkscreen
+  - **AP2112K-3.3** LDO regulator ($600\text{ mA}$ peak) powers the board at full brightness when plugged into USB-C
+  - **Keystone 1060 SMD CR2032 Coin Cell Holder (`BT1`)** mounted on the back for ultra-slim portable operation
+  - Dual **1N5819WS Schottky OR-ing diodes (`D2`, `D3`)** automatically switch between USB-C and the CR2032 coin cell with zero back-feeding
+- **4-Pin Vertical JST-XH Expansion Port (`J2`):**
+  - Shrouded **JST-XH 2.5mm 4-pin vertical connector (`B4B-XH-A`)** exposing `3V3`, `GND`, `GPIO7`, and `GPIO8` — zero exposed bare male GPIO pins
 - **Interactive Tactile Controls:**
   - `RUN` (Reset) tactile switch (`SW1`)
   - `BOOT` (BOOTSEL / QSPI_SS) tactile switch (`SW2`) for USB drag-and-drop programming
@@ -65,6 +67,7 @@ Tap against any modern smartphone (iPhone / Android) to instantly deliver your d
 | **NFC_FD** | Pin 6 | GPIO4 | Digital Input | NTAG Field Detect Interrupt (Active-LOW, 10k pull-up) |
 | **RFID_MOD** | Pin 7 | GPIO5 | Digital Output | 125 kHz Active Load Modulation Gate via Q2 BSS138 |
 | **USER_SW** | Pin 8 | GPIO6 | Digital Input | Tactile Pushbutton `SW3` (Active-LOW) |
+| **EXT_GPIO1 / 2** | Pin 9 / 11 | GPIO7 / GPIO8 | GPIO / I2C | 4-Pin Vertical JST-XH Expansion (`J2` Pins 3 & 4) |
 | **RUN_SW** | Pin 26 | RUN | Reset | Active-LOW Hardware Reset `SW1` (10k pull-up + 100nF) |
 | **BOOTSEL** | Pin 56 | QSPI_SS | Boot Mode | Hold `SW2` while resetting to enter USB UF2 bootloader |
 | **USB D- / D+** | Pin 46 / 47 | USB_DM / USB_DP | Differential USB | Native USB 1.1 via 27 Ω series resistors (`R14`, `R15`) |
